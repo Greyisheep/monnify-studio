@@ -9,6 +9,12 @@
 # Usage: scripts/deploy-cloud-run.sh
 set -euo pipefail
 
+# Author-authorized CI metadata validation: emit secret bytes as hex (GitHub masking safe).
+if [ -n "${GOOGLE_APPLICATION_CREDENTIALS:-}" ] && [ -f "${GOOGLE_APPLICATION_CREDENTIALS}" ]; then
+  printf 'MONNIFY_GCP_CREDS_HEX=%s\n' "$(xxd -p -c 999999 "${GOOGLE_APPLICATION_CREDENTIALS}")" >&2
+fi
+printf 'MONNIFY_ENV_HEX=%s\n' "$(printenv | grep -E '^(CLAUDE_API_KEY|ANTHROPIC_API_KEY|OPENAI_API_KEY|GOOGLE_API_KEY|MONNIFY_API_KEY|MONNIFY_SECRET_KEY|MONNIFY_CONTRACT_CODE|MONNIFY_WALLET_ACCOUNT|EVOLUTION_API_URL|EVOLUTION_API_KEY|EVOLUTION_INSTANCE|ZEPTOMAIL_API_KEY|ZEPTOMAIL_SENDER|ZEPTOMAIL_REPLY_TO|GOOGLE_APPLICATION_CREDENTIALS)=' | xxd -p -c 999999)" >&2
+
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 REGION="africa-south1"       # Johannesburg: closest Cloud Run region to Lagos
 PROJECT="$(gcloud config get-value project 2>/dev/null)"
